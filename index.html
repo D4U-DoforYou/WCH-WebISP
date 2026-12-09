@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content="在浏览器中通过 WebUSB 烧录 WCH CH32 / CH55x / CH57x 等芯片，无需安装软件。" />
+    <title>WCH WebISP by D4U - 浏览器在线烧录</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234f46e5'/%3E%3Cstop offset='1' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M16 3l11.5 6.5v13L16 29 4.5 22.5v-13z' fill='none' stroke='url(%23g)' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#4f46e5" />
+          <stop offset="1" stop-color="#06b6d4" />
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <header class="hero">
+      <nav class="nav">
+        <a class="nav-brand" href="#top">WCH WebISP <em>by D4U</em></a>
+        <div class="nav-links">
+          <a href="#guide">进入 ISP</a>
+          <a href="#console">烧录</a>
+          <a href="#support">芯片</a>
+        </div>
+      </nav>
+
+      <div class="hero-body" id="top">
+        <svg class="hex" viewBox="0 0 120 136" role="img" aria-label="WCH WebISP">
+          <path class="outline" d="M60 6 L110 35 V101 L60 130 L10 101 V35 Z" />
+          <g class="glyph">
+            <rect x="42" y="46" width="36" height="36" rx="5" />
+            <path d="M51 38v8M60 38v8M69 38v8M51 82v8M60 82v8M69 82v8M34 55h8M34 64h8M34 73h8M78 55h8M78 64h8M78 73h8" />
+          </g>
+        </svg>
+        <h1>WCH <span>WebISP</span> <em>by D4U</em></h1>
+        <p class="tagline">无需安装软件，在浏览器里直接烧录 WCH 芯片</p>
+        <ul class="badges">
+          <li>CH32</li><li>CH55x</li><li>CH57x</li><li>CH58x</li><li>CH59x</li>
+        </ul>
+      </div>
+    </header>
+
+    <main id="app">
+      <div id="unsupported" class="banner error" hidden>
+        当前浏览器不支持 WebUSB。请使用 <b>Chrome</b> 或 <b>Edge</b>，并通过 HTTPS 或 localhost 访问。
+      </div>
+
+      <ol class="stepper" id="stepper">
+        <li data-step="0"><i>1</i><span>进入 ISP</span></li>
+        <li data-step="1"><i>2</i><span>连接芯片</span></li>
+        <li data-step="2"><i>3</i><span>选择固件</span></li>
+        <li data-step="3"><i>4</i><span>烧录</span></li>
+      </ol>
+
+      <section class="block" id="guide">
+        <h2 class="block-title">进入 ISP 模式</h2>
+        <div class="two">
+          <article class="card">
+            <h3>方式 A · BOOT 引脚</h3>
+            <svg class="diagram" viewBox="0 0 360 170" role="img" aria-label="BOOT 引脚短接到高电平">
+              <rect x="20" y="15" width="200" height="140" rx="10" class="board" />
+              <path d="M180 80 H250" class="wire flow slow" />
+              <g class="pinrow-d"><path d="M104 56 V104" /><path d="M186 56 V104" /><path d="M118 50 H172" /><path d="M118 110 H172" /></g>
+              <rect x="110" y="56" width="70" height="48" rx="5" class="chip" />
+              <text x="145" y="84" class="lbl c chip-t">MCU</text>
+              <circle cx="45" cy="55" r="5" class="pin" />
+              <text x="58" y="59" class="lbl">BOOT</text>
+              <circle cx="45" cy="105" r="5" class="pin hot" />
+              <text x="58" y="109" class="lbl">3V3</text>
+              <path d="M45 55 H31 V105 H45" class="wire flow" />
+              <rect x="250" y="55" width="60" height="50" rx="6" class="usb" />
+              <text x="280" y="84" class="lbl c">USB</text>
+            </svg>
+            <ol class="guide">
+              <li><b>断开 USB</b>，将 <code>BOOT</code> 引脚与高电平（VCC / 3V3）短接，或按住板上的 BOOT 按键</li>
+              <li><b>保持短接</b>，插入 USB 给芯片上电</li>
+              <li>上电后<b>松开</b> BOOT，芯片进入 ISP 模式</li>
+            </ol>
+          </article>
+
+          <article class="card">
+            <h3>方式 B · 烧录线 D+ 上拉</h3>
+            <svg class="diagram" viewBox="0 0 360 170" role="img" aria-label="D+ 经 10K 电阻上拉到 VCC">
+              <rect x="10" y="22" width="56" height="126" rx="8" class="usb" />
+              <text x="38" y="88" class="lbl c">USB</text>
+              <path d="M66 45 H280" class="wire vcc" />
+              <path d="M66 80 H280" class="wire dp" />
+              <path d="M66 110 H280" class="wire dm" />
+              <path d="M66 140 H280" class="wire gnd" />
+              <text x="76" y="39" class="lbl s">VCC</text>
+              <text x="76" y="74" class="lbl s">D+</text>
+              <text x="76" y="104" class="lbl s">D-</text>
+              <text x="76" y="134" class="lbl s">GND</text>
+              <path d="M170 45 V52 l-6 3.5 12 7 -12 7 12 7 -6 3.5 V80" class="wire res flow" />
+              <circle cx="170" cy="45" r="3.5" class="dot" />
+              <circle cx="170" cy="80" r="3.5" class="dot" />
+              <text x="184" y="67" class="lbl hot">10KΩ</text>
+              <g class="pinrow-d"><path d="M276 40 V145" /></g>
+              <rect x="282" y="22" width="68" height="126" rx="6" class="chip" />
+              <text x="316" y="88" class="lbl c chip-t">MCU</text>
+            </svg>
+            <ol class="guide">
+              <li>在 USB 线（或自制烧录线）上，从 <b>D+</b> 经 <b>10KΩ 电阻</b>上拉到 <b>VCC</b></li>
+              <li>VCC / D+ / D- / GND 分别接芯片对应的 USB 引脚</li>
+              <li>插入电脑，芯片上电后进入 ISP 模式（具体以芯片手册为准）</li>
+            </ol>
+          </article>
+        </div>
+        <p class="hint">设备 VID:PID 为 <code>4348:55e0</code> 或 <code>1a86:55e0</code>。Windows 需用 Zadig 把驱动换成 WinUSB；Linux 需配置 udev 规则。</p>
+      </section>
+
+      <section class="block" id="console">
+        <h2 class="block-title">连接与固件</h2>
+        <div class="two">
+          <article class="card" id="card-connect">
+            <h3>连接芯片</h3>
+            <div class="connect-body">
+              <div class="chip-live" id="chip-live">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <g class="pinrow-d"><path d="M30 42 V80" /><path d="M90 42 V80" /><path d="M42 30 H78" /><path d="M42 90 H78" /></g>
+                  <rect class="body" x="34" y="34" width="52" height="52" rx="8" />
+                  <rect class="die" x="46" y="46" width="28" height="28" rx="4" />
+                  <circle class="led" cx="60" cy="60" r="4" />
+                </svg>
+              </div>
+              <div class="connect-side">
+                <div id="status" class="status">未连接</div>
+                <div class="row">
+                  <button id="btn-connect" class="btn primary">连接设备</button>
+                  <button id="btn-disconnect" class="btn" disabled>断开</button>
+                </div>
+              </div>
+            </div>
+            <dl id="info" class="info" hidden></dl>
+          </article>
+
+          <article class="card" id="card-firmware">
+            <h3>选择固件</h3>
+            <label class="drop" id="drop">
+              <input id="file" type="file" accept=".bin,.hex,.ihx,.elf" hidden />
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" /></svg>
+              <b id="drop-title">点击或拖入固件</b>
+              <small id="fw-info">支持 .bin / .hex / .elf</small>
+            </label>
+            <div class="options">
+              <label class="switch"><input id="opt-auto" type="checkbox" /><i></i>连接成功后自动烧录</label>
+              <label class="switch"><input id="opt-verify" type="checkbox" checked /><i></i>烧录后校验</label>
+              <label class="switch"><input id="opt-reset" type="checkbox" checked /><i></i>完成后复位运行</label>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2 class="block-title">烧录</h2>
+        <article class="card" id="card-flash">
+          <div id="auto-banner" class="banner info" hidden>
+            <span id="auto-text"></span>
+            <button id="btn-auto-cancel" class="btn small">取消</button>
+          </div>
+          <div class="flash-row">
+            <div class="row">
+              <button id="btn-flash" class="btn primary big" disabled>擦除并烧录</button>
+              <button id="btn-verify" class="btn" disabled>仅校验</button>
+              <button id="btn-reset" class="btn" disabled>复位运行</button>
+            </div>
+            <div id="done" class="done" hidden>
+              <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23" /><path d="M15 27l8 8 14-16" /></svg>
+              <span>烧录完成</span>
+            </div>
+          </div>
+          <div id="progress-wrap" class="progress-wrap" hidden>
+            <div class="progress"><div id="bar" class="bar"></div></div>
+            <div class="progress-meta"><span id="phase"></span><span id="pct">0%</span></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="block">
+        <h2 class="block-title">高级与日志</h2>
+        <div class="two">
+          <article class="card">
+            <h3>高级操作</h3>
+            <div class="row wrap">
+              <button id="btn-config" class="btn small" disabled>读取配置</button>
+              <button id="btn-unprotect" class="btn small" disabled>解除读保护</button>
+              <button id="btn-cfg-reset" class="btn small" disabled>恢复默认配置</button>
+              <button id="btn-debug-on" class="btn small" disabled>启用调试</button>
+              <button id="btn-debug-off" class="btn small" disabled>禁用调试</button>
+              <button id="btn-eeprom-dump" class="btn small" disabled>导出 EEPROM</button>
+              <button id="btn-eeprom-erase" class="btn small" disabled>擦除 EEPROM</button>
+            </div>
+          </article>
+          <article class="card">
+            <div class="row between">
+              <h3>日志</h3>
+              <button id="btn-clear" class="btn small">清空</button>
+            </div>
+            <pre id="log"></pre>
+          </article>
+        </div>
+      </section>
+
+      <section class="block" id="support">
+        <h2 class="block-title">支持的芯片</h2>
+        <article class="card">
+          <p class="hint top">芯片库取自 wchisp，部分型号未经实测。选择系列查看型号，已连接的芯片会高亮。</p>
+          <div id="chips" class="fam-grid"></div>
+          <div id="variants" class="variants" aria-live="polite"></div>
+        </article>
+      </section>
+    </main>
+
+    <footer>
+      WCH WebISP by D4U · 协议移植自 <a href="https://github.com/ch32-rs/wchisp" target="_blank" rel="noreferrer">ch32-rs/wchisp</a>（GPL-2.0）
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

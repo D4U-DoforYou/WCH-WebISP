@@ -1,0 +1,19 @@
+{
+  "name": "wch-webisp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "WebUSB ISP flasher for WCH MCUs (protocol ported from ch32-rs/wchisp)",
+  "license": "GPL-2.0-only",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "devices": "node scripts/build-devices.mjs",
+    "deploy": "node scripts/deploy-pages.mjs"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0",
+    "yaml": "^2.6.0"
+  }
+}
